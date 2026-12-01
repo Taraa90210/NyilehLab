@@ -19,7 +19,7 @@ export default function NavLinks() {
   return (
     <>
       {links.map(({ href, label }) => {
-        const aktif = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        const aktif = pathname === href;
         return (
           <Link
             key={href}
