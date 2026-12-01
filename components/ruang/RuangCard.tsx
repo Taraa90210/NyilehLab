@@ -1,29 +1,45 @@
 import type { Ruang } from "@/types/ruang";
 import Link from "next/link";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { MapPinIcon, UsersIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const jenisLabel: Record<string, string> = { lab: "Lab", kelas: "Kelas", aula: "Aula" };
-const jenisWarna: Record<string, string> = {
-  lab:   "bg-blue-100 text-blue-700",
-  kelas: "bg-green-100 text-green-700",
-  aula:  "bg-purple-100 text-purple-700",
+const jenisVariant: Record<string, string> = {
+  lab: "bg-blue-100 text-blue-700 hover:bg-blue-100",
+  kelas: "bg-green-100 text-green-700 hover:bg-green-100",
+  aula: "bg-purple-100 text-purple-700 hover:bg-purple-100",
 };
 
 export default function RuangCard({ ruang }: { ruang: Ruang }) {
   return (
-    <Link
-      href={`/ruang/${ruang.id}`}
-      className="group flex flex-col gap-2 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-blue-400 hover:shadow-md"
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="font-semibold text-gray-900 group-hover:text-blue-600">
-          {ruang.nama}
-        </h3>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${jenisWarna[ruang.jenis] ?? "bg-gray-100 text-gray-600"}`}>
-          {jenisLabel[ruang.jenis] ?? ruang.jenis}
-        </span>
-      </div>
-      <p className="text-sm text-gray-500">📍 {ruang.lokasi}</p>
-      <p className="text-sm text-gray-500">👥 Kapasitas: {ruang.kapasitas} orang</p>
+    <Link href={`/ruang/${ruang.id}`} className="group block">
+      <Card className="h-full transition-shadow duration-200 group-hover:shadow-md group-hover:border-primary/40">
+        <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+          <h3 className="font-semibold leading-snug text-card-foreground group-hover:text-primary">
+            {ruang.nama}
+          </h3>
+          <Badge
+            className={cn(
+              "shrink-0 text-xs font-medium",
+              jenisVariant[ruang.jenis] ?? "bg-muted text-muted-foreground hover:bg-muted"
+            )}
+          >
+            {jenisLabel[ruang.jenis] ?? ruang.jenis}
+          </Badge>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-1.5">
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
+            {ruang.lokasi}
+          </p>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <UsersIcon className="h-3.5 w-3.5 shrink-0" />
+            Kapasitas {ruang.kapasitas} orang
+          </p>
+        </CardContent>
+      </Card>
     </Link>
   );
 }

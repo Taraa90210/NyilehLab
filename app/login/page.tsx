@@ -1,4 +1,5 @@
 import LoginForm from "@/components/auth/LoginForm";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export const instant = false;
 
@@ -9,12 +10,19 @@ export default async function LoginPage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-sm space-y-6 py-16">
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Login Admin</h1>
-        <p className="mt-1 text-sm text-gray-500">Halaman ini hanya untuk petugas sarana-prasarana.</p>
+        <h1 className="text-2xl font-bold tracking-tight">Login Admin</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Halaman ini hanya untuk petugas sarana-prasarana.
+        </p>
       </div>
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <LoginForm dari={dari} />
-      </div>
+      <Card>
+        <CardHeader className="pb-2">
+          <p className="text-sm text-muted-foreground">Masukkan kata sandi untuk melanjutkan.</p>
+        </CardHeader>
+        <CardContent>
+          <LoginForm dari={dari} />
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { pastikanAdmin } from "@/lib/session";
 import { ruangSchema } from "@/lib/validation/ruangSchema";
 import { terjemahGalatDB } from "@/lib/errors/pesanGalat";
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 
 export type HasilRuang = {
   ok: boolean;
@@ -22,8 +22,7 @@ export async function tambahRuang(_: HasilRuang, formData: FormData): Promise<Ha
   }
   const { error } = await supabaseServer.from("ruang").insert(parsed.data);
   if (error) return { ok: false, pesan: terjemahGalatDB(error.message) };
-  revalidatePath("/admin/ruang");
-  revalidatePath("/ruang");
+  revalidateTag("ruang", { expire: 0 });
   return { ok: true, pesan: "Ruang berhasil ditambahkan." };
 }
 
@@ -37,9 +36,7 @@ export async function ubahRuang(id: number, _: HasilRuang, formData: FormData): 
   }
   const { error } = await supabaseServer.from("ruang").update(parsed.data).eq("id", id);
   if (error) return { ok: false, pesan: terjemahGalatDB(error.message) };
-  revalidatePath("/admin/ruang");
-  revalidatePath("/ruang");
-  revalidatePath(`/ruang/${id}`);
+  revalidateTag("ruang", { expire: 0 });
   return { ok: true, pesan: "Ruang berhasil diubah." };
 }
 
@@ -50,8 +47,7 @@ export async function toggleAktifRuang(id: number, aktifSekarang: boolean): Prom
     .update({ aktif: !aktifSekarang })
     .eq("id", id);
   if (error) return { ok: false, pesan: terjemahGalatDB(error.message) };
-  revalidatePath("/admin/ruang");
-  revalidatePath("/ruang");
+  revalidateTag("ruang", { expire: 0 });
   return { ok: true, pesan: aktifSekarang ? "Ruang dinonaktifkan." : "Ruang diaktifkan." };
 }
 
@@ -59,7 +55,6 @@ export async function hapusRuang(id: number): Promise<HasilRuang> {
   await pastikanAdmin();
   const { error } = await supabaseServer.from("ruang").delete().eq("id", id);
   if (error) return { ok: false, pesan: terjemahGalatDB(error.message) };
-  revalidatePath("/admin/ruang");
-  revalidatePath("/ruang");
+  revalidateTag("ruang", { expire: 0 });
   return { ok: true, pesan: "Ruang berhasil dihapus." };
 }

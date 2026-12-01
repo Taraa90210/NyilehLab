@@ -1,18 +1,24 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import JadwalPublikTable from "@/components/peminjaman/JadwalPublikTable";
 import type { PeminjamanPublik } from "@/types/peminjaman";
+import { cacheTag } from "next/cache";
 
-export const instant = false;
+export const instant = true;
 
-export default async function PeminjamanPage() {
+async function getJadwalDisetujui(): Promise<PeminjamanPublik[]> {
+  "use cache";
+  cacheTag("jadwal");
   const { data, error } = await supabaseServer
     .from("peminjaman")
     .select("id, ruang_id, keperluan, tanggal, mulai, selesai, jumlah_orang, status, alasan_tolak, dibuat, ruang(nama)")
     .eq("status", "disetujui")
     .order("tanggal")
     .order("mulai");
+  return error ? [] : (data as unknown as PeminjamanPublik[]);
+}
 
-  const list = error ? [] : (data as unknown as PeminjamanPublik[]);
+export default async function PeminjamanPage() {
+  const list = await getJadwalDisetujui();
 
   return (
     <div className="space-y-6">

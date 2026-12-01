@@ -1,9 +1,21 @@
-type Props = { pesan?: string };
+import { InboxIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function EmptyState({ pesan = "Belum ada data." }: Props) {
+type Props = { pesan?: string; className?: string };
+
+export default function EmptyState({
+  pesan = "Belum ada data.",
+  className,
+}: Props) {
   return (
-    <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">
-      {pesan}
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border py-14 text-center text-muted-foreground",
+        className
+      )}
+    >
+      <InboxIcon className="h-8 w-8 opacity-40" />
+      <p className="text-sm">{pesan}</p>
     </div>
   );
 }

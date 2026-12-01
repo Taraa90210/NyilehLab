@@ -4,6 +4,8 @@ import { useActionState } from "react";
 import { masuk, type HasilLogin } from "@/app/actions/login";
 import FormField from "@/components/ui/FormField";
 import Spinner from "@/components/ui/Spinner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Props = { dari?: string };
 
@@ -17,25 +19,20 @@ export default function LoginForm({ dari }: Props) {
       <input type="hidden" name="dari" value={dari ?? ""} />
 
       <FormField label="Kata Sandi Admin" htmlFor="sandi" error={hasil.pesan || undefined}>
-        <input
+        <Input
           id="sandi"
           name="sandi"
           type="password"
           required
           autoComplete="current-password"
           placeholder="Masukkan kata sandi"
-          className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
         />
       </FormField>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2.5 font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition"
-      >
+      <Button type="submit" disabled={loading} className="w-full">
         {loading && <Spinner />}
         Masuk
-      </button>
+      </Button>
     </form>
   );
 }

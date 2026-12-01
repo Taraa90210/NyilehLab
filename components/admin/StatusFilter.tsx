@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 const pilihan: { value: string; label: string }[] = [
   { value: "", label: "Semua" },
@@ -24,17 +25,14 @@ export default function StatusFilter() {
   return (
     <div className="flex flex-wrap gap-2">
       {pilihan.map(({ value, label }) => (
-        <button
+        <Button
           key={value}
+          size="sm"
+          variant={aktif === value ? "default" : "outline"}
           onClick={() => ubah(value)}
-          className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${
-            aktif === value
-              ? "border-blue-600 bg-blue-600 text-white"
-              : "border-gray-300 bg-white text-gray-600 hover:border-blue-400"
-          }`}
         >
           {label}
-        </button>
+        </Button>
       ))}
     </div>
   );

@@ -1,35 +1,64 @@
 import type { Ruang } from "@/types/ruang";
 import Link from "next/link";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { MapPinIcon, UsersIcon, BuildingIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const jenisLabel: Record<string, string> = { lab: "Lab", kelas: "Kelas", aula: "Aula" };
+const jenisVariant: Record<string, string> = {
+  lab: "bg-blue-100 text-blue-700 hover:bg-blue-100",
+  kelas: "bg-green-100 text-green-700 hover:bg-green-100",
+  aula: "bg-purple-100 text-purple-700 hover:bg-purple-100",
+};
 
 type Props = { ruang: Ruang };
 
 export default function RuangDetail({ ruang }: Props) {
-  const jenisLabel: Record<string, string> = { lab: "Lab", kelas: "Kelas", aula: "Aula" };
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold text-gray-900">{ruang.nama}</h1>
-      <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between gap-4 pb-4">
         <div>
-          <dt className="text-gray-500">Jenis</dt>
-          <dd className="font-medium capitalize">{jenisLabel[ruang.jenis] ?? ruang.jenis}</dd>
+          <h1 className="text-2xl font-bold tracking-tight">{ruang.nama}</h1>
         </div>
-        <div>
-          <dt className="text-gray-500">Kapasitas</dt>
-          <dd className="font-medium">{ruang.kapasitas} orang</dd>
-        </div>
-        <div className="col-span-2">
-          <dt className="text-gray-500">Lokasi</dt>
-          <dd className="font-medium">{ruang.lokasi}</dd>
-        </div>
-      </dl>
-      <div className="mt-6">
-        <Link
-          href={`/pinjam?ruang_id=${ruang.id}`}
-          className="inline-block rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        <Badge
+          className={cn(
+            "text-sm font-medium",
+            jenisVariant[ruang.jenis] ?? "bg-muted text-muted-foreground hover:bg-muted"
+          )}
         >
+          {jenisLabel[ruang.jenis] ?? ruang.jenis}
+        </Badge>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-sm">
+          <div className="flex items-center gap-2">
+            <MapPinIcon className="h-4 w-4 text-muted-foreground shrink-0" />
+            <div>
+              <dt className="text-xs text-muted-foreground">Lokasi</dt>
+              <dd className="font-medium">{ruang.lokasi}</dd>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <UsersIcon className="h-4 w-4 text-muted-foreground shrink-0" />
+            <div>
+              <dt className="text-xs text-muted-foreground">Kapasitas</dt>
+              <dd className="font-medium">{ruang.kapasitas} orang</dd>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <BuildingIcon className="h-4 w-4 text-muted-foreground shrink-0" />
+            <div>
+              <dt className="text-xs text-muted-foreground">Jenis</dt>
+              <dd className="font-medium">{jenisLabel[ruang.jenis] ?? ruang.jenis}</dd>
+            </div>
+          </div>
+        </dl>
+        <Button render={<Link href={`/pinjam?ruang_id=${ruang.id}`} />} nativeButton={false}>
           Ajukan Peminjaman
-        </Link>
-      </div>
-    </div>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

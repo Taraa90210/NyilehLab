@@ -1,23 +1,25 @@
 import type { StatusPeminjaman } from "@/types/peminjaman";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 const styles: Record<StatusPeminjaman, string> = {
-  menunggu:  "bg-yellow-100 text-yellow-800",
-  disetujui: "bg-green-100 text-green-800",
-  ditolak:   "bg-red-100 text-red-800",
+  menunggu: "border-yellow-300 bg-yellow-50 text-yellow-800 hover:bg-yellow-50",
+  disetujui: "border-green-300 bg-green-50 text-green-800 hover:bg-green-50",
+  ditolak: "border-red-300 bg-red-50 text-red-700 hover:bg-red-50",
 };
 
 const label: Record<StatusPeminjaman, string> = {
-  menunggu:  "Menunggu",
+  menunggu: "Menunggu",
   disetujui: "Disetujui",
-  ditolak:   "Ditolak",
+  ditolak: "Ditolak",
 };
 
 type Props = { status: StatusPeminjaman };
 
 export default function StatusBadge({ status }: Props) {
   return (
-    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${styles[status]}`}>
+    <Badge variant="outline" className={cn("text-xs font-medium", styles[status])}>
       {label[status]}
-    </span>
+    </Badge>
   );
 }

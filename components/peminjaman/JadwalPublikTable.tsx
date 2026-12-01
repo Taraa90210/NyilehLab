@@ -1,39 +1,49 @@
 import type { PeminjamanPublik } from "@/types/peminjaman";
 import EmptyState from "@/components/ui/EmptyState";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
-type Props = { peminjaman: PeminjamanPublik[] };
+type WithRuang = PeminjamanPublik & { ruang?: { nama: string } };
+type Props = { peminjaman: WithRuang[] };
 
 export default function JadwalPublikTable({ peminjaman }: Props) {
   if (peminjaman.length === 0)
     return <EmptyState pesan="Belum ada jadwal yang disetujui." />;
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-      <table className="min-w-full divide-y divide-gray-200 text-sm">
-        <thead className="bg-gray-50">
-          <tr>
-            {["No.", "Tanggal", "Waktu", "Keperluan", "Ruang", "Peserta"].map((h) => (
-              <th key={h} className="px-4 py-3 text-left font-medium text-gray-500">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
+    <div className="rounded-xl border overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-10 text-right">#</TableHead>
+            <TableHead>Tanggal</TableHead>
+            <TableHead>Waktu</TableHead>
+            <TableHead>Keperluan</TableHead>
+            <TableHead>Ruang</TableHead>
+            <TableHead className="text-right">Peserta</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {peminjaman.map((p, i) => (
-            <tr key={p.id} className="hover:bg-gray-50">
-              <td className="px-4 py-3 text-gray-400">{i + 1}</td>
-              <td className="px-4 py-3">{p.tanggal}</td>
-              <td className="px-4 py-3 whitespace-nowrap">
+            <TableRow key={p.id}>
+              <TableCell className="text-right text-muted-foreground">{i + 1}</TableCell>
+              <TableCell>{p.tanggal}</TableCell>
+              <TableCell className="whitespace-nowrap">
                 {p.mulai.slice(0, 5)} – {p.selesai.slice(0, 5)}
-              </td>
-              <td className="px-4 py-3">{p.keperluan}</td>
-              <td className="px-4 py-3">{(p as PeminjamanPublik & { ruang?: { nama: string } }).ruang?.nama ?? p.ruang_id}</td>
-              <td className="px-4 py-3">{p.jumlah_orang}</td>
-            </tr>
+              </TableCell>
+              <TableCell>{p.keperluan}</TableCell>
+              <TableCell>{p.ruang?.nama ?? p.ruang_id}</TableCell>
+              <TableCell className="text-right">{p.jumlah_orang}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

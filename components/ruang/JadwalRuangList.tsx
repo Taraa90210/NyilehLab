@@ -1,34 +1,42 @@
 import type { PeminjamanPublik } from "@/types/peminjaman";
 import EmptyState from "@/components/ui/EmptyState";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export default function JadwalRuangList({ jadwal }: { jadwal: PeminjamanPublik[] }) {
   if (jadwal.length === 0)
     return <EmptyState pesan="Belum ada jadwal yang disetujui untuk ruang ini." />;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200 text-sm">
-        <thead className="bg-gray-50">
-          <tr>
-            {["Tanggal", "Mulai", "Selesai", "Keperluan", "Jumlah"].map((h) => (
-              <th key={h} className="px-4 py-2 text-left font-medium text-gray-500">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100 bg-white">
+    <div className="rounded-xl border overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Tanggal</TableHead>
+            <TableHead>Waktu</TableHead>
+            <TableHead>Keperluan</TableHead>
+            <TableHead className="text-right">Peserta</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {jadwal.map((j) => (
-            <tr key={j.id}>
-              <td className="px-4 py-2">{j.tanggal}</td>
-              <td className="px-4 py-2">{j.mulai.slice(0, 5)}</td>
-              <td className="px-4 py-2">{j.selesai.slice(0, 5)}</td>
-              <td className="px-4 py-2">{j.keperluan}</td>
-              <td className="px-4 py-2">{j.jumlah_orang}</td>
-            </tr>
+            <TableRow key={j.id}>
+              <TableCell>{j.tanggal}</TableCell>
+              <TableCell className="whitespace-nowrap">
+                {j.mulai.slice(0, 5)} – {j.selesai.slice(0, 5)}
+              </TableCell>
+              <TableCell>{j.keperluan}</TableCell>
+              <TableCell className="text-right">{j.jumlah_orang}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

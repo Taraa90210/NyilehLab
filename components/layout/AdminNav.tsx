@@ -7,12 +7,12 @@ const links = [
 
 export default function AdminNav() {
   return (
-    <nav className="flex items-center gap-4">
+    <nav className="flex items-center gap-4 mt-1">
       {links.map(({ href, label }) => (
         <Link
           key={href}
           href={href}
-          className="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors"
+          className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           {label}
         </Link>

@@ -20,7 +20,7 @@ type Database = {
   };
 };
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://localhost";
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "placeholder";
+const supabaseUrl = process.env.SUPABASE_URL ?? "http://localhost";
+const supabaseAnonKey = process.env.SUPABASE_PUBLISHABLE_KEY ?? "placeholder";
 
 export const supabasePublik = createClient<Database>(supabaseUrl, supabaseAnonKey);

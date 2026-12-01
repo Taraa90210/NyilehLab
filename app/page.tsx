@@ -2,49 +2,66 @@ import { supabasePublik } from "@/lib/supabase/publik";
 import RuangList from "@/components/ruang/RuangList";
 import Link from "next/link";
 import type { Ruang } from "@/types/ruang";
+import { cacheTag } from "next/cache";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
-export const instant = false;
+export const instant = true;
 
-export default async function BerandaPage() {
+async function getRuangList(): Promise<Ruang[]> {
+  "use cache";
+  cacheTag("ruang");
   const { data, error } = await supabasePublik
     .from("ruang")
     .select("*")
     .eq("aktif", true)
     .order("nama");
+  return error ? [] : (data as Ruang[]);
+}
 
-  const ruangList: Ruang[] = error ? [] : (data as Ruang[]);
+export default async function BerandaPage() {
+  const ruangList = await getRuangList();
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl bg-blue-600 px-8 py-12 text-white">
-        <h1 className="text-3xl font-bold">PinjamLab</h1>
-        <p className="mt-2 max-w-xl text-blue-100">
-          Sistem peminjaman ruang dan laboratorium sekolah. Lihat ketersediaan, ajukan
-          permohonan, dan pantau status — tanpa perlu datang ke kantor.
+    <div className="space-y-10">
+      <section className="rounded-2xl bg-primary px-8 py-14 text-primary-foreground">
+        <p className="mb-2 text-sm font-medium tracking-widest uppercase opacity-80">
+          Sistem Peminjaman Sekolah
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/pinjam"
-            className="rounded-lg bg-white px-5 py-2 font-semibold text-blue-600 hover:bg-blue-50 transition"
+        <h1 className="text-4xl font-bold tracking-tight">PinjamLab</h1>
+        <p className="mt-3 max-w-lg text-base opacity-90">
+          Lihat ketersediaan ruang dan laboratorium, ajukan permohonan, dan pantau status —
+          tanpa perlu datang ke kantor.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Button
+            size="lg"
+            nativeButton={false}
+            render={<Link href="/pinjam" />}
+            className="bg-white text-primary hover:bg-white/90"
           >
             Ajukan Peminjaman
-          </Link>
-          <Link
-            href="/cek"
-            className="rounded-lg border border-white px-5 py-2 font-semibold text-white hover:bg-white/10 transition"
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            nativeButton={false}
+            render={<Link href="/cek" />}
+            className="border-white/50 bg-transparent text-white hover:bg-white/10"
           >
             Cek Status
-          </Link>
+          </Button>
         </div>
       </section>
 
       <section>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-gray-800">Ruang Tersedia</h2>
-          <Link href="/ruang" className="text-sm text-blue-600 hover:underline">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-xl font-semibold tracking-tight">Ruang Tersedia</h2>
+          <Link href="/ruang" className="text-sm text-primary hover:underline underline-offset-4">
             Lihat semua →
           </Link>
         </div>
+        <Separator className="mb-5" />
         <RuangList ruangList={ruangList} />
       </section>
     </div>

@@ -1,5 +1,7 @@
 import CekStatusForm from "@/components/peminjaman/CekStatusForm";
 
+export const instant = true;
+
 export default function CekPage() {
   return (
     <div className="space-y-4">

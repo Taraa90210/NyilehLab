@@ -3,12 +3,11 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { pastikanAdmin } from "@/lib/session";
 import { terjemahGalatDB } from "@/lib/errors/pesanGalat";
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 
 export async function setujuiPeminjaman(id: number): Promise<{ ok: boolean; pesan: string }> {
   await pastikanAdmin();
 
-  // Cek apakah masih menunggu
   const { data: pem } = await supabaseServer
     .from("peminjaman")
     .select("status, ruang_id, tanggal, mulai, selesai")
@@ -26,8 +25,6 @@ export async function setujuiPeminjaman(id: number): Promise<{ ok: boolean; pesa
 
   if (error) return { ok: false, pesan: terjemahGalatDB(error.message) };
 
-  revalidatePath("/admin");
-  revalidatePath("/peminjaman");
-  revalidatePath(`/ruang/${pem.ruang_id}`);
+  revalidateTag("jadwal", { expire: 0 });
   return { ok: true, pesan: "Permohonan disetujui." };
 }

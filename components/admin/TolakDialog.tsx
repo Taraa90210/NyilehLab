@@ -3,6 +3,17 @@
 import { useState, useTransition } from "react";
 import { tolakPeminjaman } from "@/app/actions/tolakPeminjaman";
 import Spinner from "@/components/ui/Spinner";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 export default function TolakDialog({ id }: { id: number }) {
   const [buka, setBuka] = useState(false);
@@ -13,49 +24,46 @@ export default function TolakDialog({ id }: { id: number }) {
   function kirim() {
     startTransition(async () => {
       const hasil = await tolakPeminjaman(id, alasan);
-      if (!hasil.ok) setPesan(hasil.pesan);
-      else setBuka(false);
+      if (!hasil.ok) {
+        setPesan(hasil.pesan);
+      } else {
+        setBuka(false);
+        setAlasan("");
+        setPesan("");
+      }
     });
   }
 
-  if (!buka) {
-    return (
-      <button
-        onClick={() => setBuka(true)}
-        className="rounded bg-red-100 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-200"
-      >
-        Tolak
-      </button>
-    );
-  }
-
   return (
-    <div className="mt-2 space-y-2 rounded-lg border border-red-200 bg-red-50 p-3">
-      <p className="text-xs font-medium text-red-700">Alasan penolakan (min 5 huruf):</p>
-      <textarea
-        value={alasan}
-        onChange={(e) => setAlasan(e.target.value)}
-        rows={2}
-        className="w-full rounded border border-red-300 px-2 py-1 text-xs focus:outline-none"
-        placeholder="Contoh: Ruang dipakai kegiatan sekolah"
-      />
-      {pesan && <p className="text-xs text-red-600">{pesan}</p>}
-      <div className="flex gap-2">
-        <button
-          onClick={kirim}
-          disabled={pending}
-          className="flex items-center gap-1 rounded bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700 disabled:opacity-60"
-        >
-          {pending && <Spinner />}
-          Konfirmasi Tolak
-        </button>
-        <button
-          onClick={() => { setBuka(false); setAlasan(""); setPesan(""); }}
-          className="rounded px-3 py-1 text-xs text-gray-600 hover:bg-gray-100"
-        >
-          Batal
-        </button>
-      </div>
-    </div>
+    <Dialog open={buka} onOpenChange={setBuka}>
+      <DialogTrigger render={<Button size="sm" variant="destructive" />}>
+        Tolak
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Tolak Permohonan #{id}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-2">
+          <Label htmlFor={`alasan-${id}`}>Alasan penolakan (min 5 huruf)</Label>
+          <Textarea
+            id={`alasan-${id}`}
+            value={alasan}
+            onChange={(e) => setAlasan(e.target.value)}
+            rows={3}
+            placeholder="Contoh: Ruang dipakai kegiatan sekolah"
+          />
+          {pesan && <p className="text-xs text-destructive">{pesan}</p>}
+        </div>
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={() => setBuka(false)}>
+            Batal
+          </Button>
+          <Button variant="destructive" onClick={kirim} disabled={pending}>
+            {pending && <Spinner />}
+            Konfirmasi Tolak
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

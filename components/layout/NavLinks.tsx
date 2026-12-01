@@ -15,7 +15,7 @@ export default function NavLinks() {
         <Link
           key={href}
           href={href}
-          className="text-sm text-gray-600 hover:text-blue-600 transition-colors"
+          className="text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           {label}
         </Link>

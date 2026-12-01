@@ -2,7 +2,7 @@
 
 import { supabaseServer } from "@/lib/supabase/server";
 import { pastikanAdmin } from "@/lib/session";
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 
 export async function tolakPeminjaman(
   id: number,
@@ -21,6 +21,6 @@ export async function tolakPeminjaman(
 
   if (error) return { ok: false, pesan: "Gagal menolak permohonan." };
 
-  revalidatePath("/admin");
+  revalidateTag("jadwal", { expire: 0 });
   return { ok: true, pesan: "Permohonan ditolak." };
 }

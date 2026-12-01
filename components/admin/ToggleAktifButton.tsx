@@ -3,6 +3,7 @@
 import { useTransition, useState } from "react";
 import { toggleAktifRuang } from "@/app/actions/ruangActions";
 import Spinner from "@/components/ui/Spinner";
+import { Button } from "@/components/ui/button";
 
 export default function ToggleAktifButton({ id, aktif }: { id: number; aktif: boolean }) {
   const [pending, startTransition] = useTransition();
@@ -17,19 +18,21 @@ export default function ToggleAktifButton({ id, aktif }: { id: number; aktif: bo
 
   return (
     <div>
-      <button
+      <Button
+        size="sm"
+        variant="outline"
         onClick={klik}
         disabled={pending}
-        className={`flex items-center gap-1 rounded px-3 py-1.5 text-xs font-medium transition disabled:opacity-60 ${
+        className={
           aktif
-            ? "bg-yellow-100 text-yellow-800 hover:bg-yellow-200"
-            : "bg-green-100 text-green-800 hover:bg-green-200"
-        }`}
+            ? "border-yellow-300 text-yellow-800 hover:bg-yellow-50"
+            : "border-green-300 text-green-800 hover:bg-green-50"
+        }
       >
         {pending && <Spinner />}
         {aktif ? "Nonaktifkan" : "Aktifkan"}
-      </button>
-      {pesan && <p className="mt-1 text-xs text-red-600">{pesan}</p>}
+      </Button>
+      {pesan && <p className="mt-1 text-xs text-destructive">{pesan}</p>}
     </div>
   );
 }
