@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/admin", label: "Permohonan" },
@@ -6,17 +10,27 @@ const links = [
 ];
 
 export default function AdminNav() {
+  const pathname = usePathname();
+
   return (
     <nav className="flex items-center gap-4 mt-1">
-      {links.map(({ href, label }) => (
-        <Link
-          key={href}
-          href={href}
-          className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          {label}
-        </Link>
-      ))}
+      {links.map(({ href, label }) => {
+        const aktif = pathname === href;
+        return (
+          <Link
+            key={href}
+            href={href}
+            className={cn(
+              "text-sm transition-colors",
+              aktif
+                ? "font-semibold text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

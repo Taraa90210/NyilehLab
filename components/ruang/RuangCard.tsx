@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const jenisLabel: Record<string, string> = { lab: "Lab", kelas: "Kelas", aula: "Aula" };
 const jenisVariant: Record<string, string> = {
-  lab: "bg-blue-100 text-blue-700 hover:bg-blue-100",
+  lab: "bg-indigo-100 text-indigo-700 hover:bg-indigo-100",
   kelas: "bg-green-100 text-green-700 hover:bg-green-100",
   aula: "bg-purple-100 text-purple-700 hover:bg-purple-100",
 };
