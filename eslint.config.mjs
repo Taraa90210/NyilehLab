@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Folder referensi dan agen — bukan bagian dari aplikasi
+    "misc/**",
   ]),
 ]);
 

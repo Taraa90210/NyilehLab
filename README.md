@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PinjamLab
 
-## Getting Started
+Aplikasi peminjaman ruang dan laboratorium sekolah — Next.js, Supabase, Tailwind CSS.
 
-First, run the development server:
+**Alamat Vercel:** _(diisi setelah deploy)_
+
+---
+
+## 1. Cara Menjalankan di Laptop
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variabel lingkungan yang dibutuhkan (buat `.env.local` berisi):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SECRET_KEY=
+ADMIN_PASSWORD=
+SESSION_SECRET=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 2. Daftar Halaman
 
-To learn more about Next.js, take a look at the following resources:
+| Rute | Fungsi |
+|---|---|
+| `/` | Beranda: daftar ruang aktif |
+| `/ruang` | Daftar ruang aktif, filter jenis |
+| `/ruang/[id]` | Detail ruang dan jadwal disetujui |
+| `/pinjam` | Formulir pengajuan peminjaman |
+| `/peminjaman` | Jadwal publik (semua yang disetujui) |
+| `/cek` | Cek status permohonan |
+| `/login` | Login admin |
+| `/admin` | Daftar permohonan + setujui/tolak |
+| `/admin/ruang` | Kelola ruang (tambah, nonaktif, hapus) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 3. Aturan Bisnis & Lapisan
 
-## Deploy on Vercel
+| Aturan | Lapisan |
+|---|---|
+| Tanggal hari kerja, tidak lampau, ≤ 60 hari | Server Action + DB trigger |
+| Jam 07:00–17:00, selesai > mulai, durasi ≤ 3 jam | Server Action + DB CHECK |
+| Jumlah orang ≤ kapasitas ruang | Server Action + DB trigger |
+| Ruang harus aktif | Server Action + DB trigger |
+| Tidak bentrok dengan yang disetujui | Server Action + DB exclusion constraint |
+| Dua menunggu bentrok boleh | Hanya DB (tidak ada constraint untuk menunggu) |
+| Setujui satu → menunggu bentrok lain otomatis ditolak | DB trigger `tolak_bentrok_menunggu` |
+| Tolak wajib alasan ≥ 5 huruf | Server Action + DB CHECK |
+| Ruang pernah dipinjam tidak bisa dihapus | DB FK RESTRICT |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 4. Keamanan
+
+- `SUPABASE_SECRET_KEY` hanya ada di server (`import "server-only"`); tidak pernah dikirim ke browser.
+- RLS aktif di semua tabel. Kunci publik (anon) hanya bisa baca tabel `ruang`. Tabel `peminjaman` tidak bisa diakses sama sekali dengan kunci publik.
+- Sesi admin: HMAC-SHA256 cookie `httpOnly`, ditandatangani dengan `SESSION_SECRET`.
+- Middleware Next.js memblokir semua `/admin*` route tanpa sesi valid; layout admin juga memanggil `pastikanAdmin()` ulang.
+- Nama peminjam tidak tampil di halaman publik; `/cek` butuh nomor + nama yang cocok (pesan galat sama untuk keduanya agar tidak bocor).
+
+---
+
+## 5. Satu Masalah yang Ditemui
+
+**Gejala:** `tambahRuang` Server Action berjalan dua kali saat form disubmit berulang karena state Zod-nya di-reset.  
+**Penyebab:** `useActionState` tidak di-reset antara render, sehingga hasil sebelumnya masih terbaca.  
+**Perbaikan:** Render komponen sukses terpisah (early return) sehingga form tidak bisa disubmit ulang setelah berhasil.
+
+---
+
+## 6. Bagian yang Belum Selesai
+
+- Edit ruang (ubah nama/kapasitas/lokasi) belum ada halaman terpisah — hanya tambah dan toggle aktif.
+- Tidak ada pagination di halaman admin untuk permohonan yang banyak.
