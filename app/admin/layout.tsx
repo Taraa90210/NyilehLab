@@ -1,6 +1,7 @@
 import { pastikanAdmin } from "@/lib/session";
 import AdminNav from "@/components/layout/AdminNav";
 import LogoutButton from "@/components/layout/LogoutButton";
+import { Suspense } from "react";
 
 export const instant = false;
 
@@ -14,7 +15,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <span className="text-xs font-medium uppercase tracking-widest text-gray-400">
             Panel Admin
           </span>
-          <AdminNav />
+          <Suspense>
+            <AdminNav />
+          </Suspense>
         </div>
         <LogoutButton />
       </div>

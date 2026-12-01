@@ -1,6 +1,7 @@
 import Link from "next/link";
 import NavLinks from "./NavLinks";
 import { Separator } from "@/components/ui/separator";
+import { Suspense } from "react";
 
 export default function Header() {
   return (
@@ -10,7 +11,9 @@ export default function Header() {
           PinjamLab
         </Link>
         <nav className="flex items-center gap-6">
-          <NavLinks />
+          <Suspense>
+            <NavLinks />
+          </Suspense>
         </nav>
       </div>
       <Separator />
